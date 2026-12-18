@@ -12,10 +12,11 @@ module OlaresFeatured
     validates :target_url, presence: true, length: { maximum: 2048 }
     validates :image_alt, length: { maximum: 250 }
     validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than: 1_000_000 }
+    validates :published, inclusion: { in: [true, false] }
     validate :valid_destination
     validate :public_image
     validate :public_discussion, if: -> { topic_id_changed? && topic_id.present? }
-    before_validation { self.title = title&.strip; self.target_url = target_url&.strip }
+    before_validation { self.title = title&.strip; self.target_url = target_url&.strip; self.image_alt ||= "" }
     after_save :retain_image
 
     scope :ordered, -> { order(:position, :id) }

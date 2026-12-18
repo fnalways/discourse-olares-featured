@@ -51,6 +51,14 @@ jobs:
           path: discourse/tmp/olares-featured-theme
       - name: System libraries
         run: sudo apt-get update -qq && sudo apt-get install -y libvips-dev libpq-dev libjpeg-dev imagemagick
+      - name: ImageMagick 7 required by Discourse
+        run: |
+          curl --fail --location --silent --show-error https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-38/ImageMagick-7.1.2-38-portable-Q16-HDRI-linux-x64.tar.xz -o "$RUNNER_TEMP/imagemagick.tar.xz"
+          echo "a9be9e5cffddb10d037efa72929cc2f165d01d40efceb783855493eff307ebcd  $RUNNER_TEMP/imagemagick.tar.xz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/imagemagick"
+          tar -xf "$RUNNER_TEMP/imagemagick.tar.xz" --strip-components=1 -C "$RUNNER_TEMP/imagemagick"
+          echo "$RUNNER_TEMP/imagemagick/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/imagemagick/bin/magick" --version
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.4.8'
@@ -66,25 +74,31 @@ jobs:
           corepack install
           pnpm install --frozen-lockfile
       - name: Database and production autoloading
+        id: database
         run: |
           bin/rake db:create db:migrate
           bin/rails zeitwerk:check
       - name: Backend permissions and persistence tests
         run: bundle exec rspec plugins/discourse-olares-featured/spec/requests plugins/discourse-olares-featured/spec/models --format documentation
       - name: Install Chromium
+        if: ${{ !cancelled() && steps.database.conclusion == 'success' }}
         run: |
           pnpm playwright install --with-deps --no-shell chromium
           if bundle info mini_capybara_driver >/dev/null 2>&1; then bundle exec mini_capybara_driver install chromium --headless-shell; fi
       - name: Build real Discourse frontend
+        id: frontend
+        if: ${{ !cancelled() && steps.database.conclusion == 'success' }}
         env:
           EMBER_ENV: development
           DISCOURSE_DOWNLOAD_PRE_BUILT_ASSETS: 1
         run: script/assemble_ember_build.rb
       - name: Frontend management tests
+        if: ${{ !cancelled() && steps.frontend.conclusion == 'success' }}
         env:
           QUNIT_REUSE_BUILD: 1
         run: bin/rake 'plugin:qunit[discourse-olares-featured,1200000]'
       - name: Browser upload and publishing flow
+        if: ${{ !cancelled() && steps.frontend.conclusion == 'success' }}
         env:
           CAPYBARA_DEFAULT_MAX_WAIT_TIME: 15
           OLARES_FEATURED_THEME_PATH: ${{ github.workspace }}/discourse/tmp/olares-featured-theme

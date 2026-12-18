@@ -61,7 +61,7 @@ export default class OlaresFeaturedManager extends Component {
     const file = event.target.files?.[0];
     if (!file) return;
     this.error = "";
-    if (!/image\/(jpeg|png|webp)/.test(file.type) || file.size > 5 * 1024 * 1024) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
       this.error = i18n("olares_featured.image_error"); return;
     }
     this.busy = true;
