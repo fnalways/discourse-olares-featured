@@ -159,7 +159,7 @@ RSpec.describe OlaresFeatured::CardsController do
     card = make_card(topic_id: topic.id)
     sign_in(editor)
     get "/olares-featured/cards.json"
-    expect(response.parsed_body["cards"].first["discussion_url"]).to eq(topic.url)
+    expect(response.parsed_body["cards"].first["discussion_url"]).to eq(topic.relative_url)
     put "/olares-featured/cards/#{card.id}.json", params: { card: { topic_id: nil, lock_version: card.lock_version } }
     expect(response.status).to eq(200)
     expect(card.reload.topic_id).to be_nil

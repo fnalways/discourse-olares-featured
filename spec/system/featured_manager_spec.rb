@@ -20,7 +20,7 @@ describe "Featured operator workflow", type: :system do
     click_button "Add card"
     fill_in "Title", with: "A new community guide"
     fill_in "Destination URL", with: "https://docs.example.com/guide"
-    attach_file "Cover image", file_from_fixtures("logo.png")
+    attach_file "Cover image", file_from_fixtures("logo.png").path
     expect(page).to have_css(".of-preview__image img")
     expect(page).to have_unchecked_field("Publish this card when saved")
     check "Publish this card when saved"
@@ -79,6 +79,7 @@ describe "Featured theme adapter", type: :system do
     expect(page).to have_css(".oc-featured-card:first-child .oc-featured-image[href='https://docs.example.com/guide']")
     expect(page).to have_no_css(".oc-featured-card:first-child .oc-discussion-link")
     expect(page).to have_css(".oc-featured-card:nth-child(2) .oc-discussion-link")
+    expect(page).to have_css(".oc-featured-image img", count: 2)
     page.save_screenshot(Rails.root.join("tmp/featured-homepage-desktop.png"))
     page.current_window.resize_to(390, 844)
     page.save_screenshot(Rails.root.join("tmp/featured-homepage-mobile.png"))

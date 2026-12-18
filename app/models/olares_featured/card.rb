@@ -29,9 +29,9 @@ module OlaresFeatured
     def data(management: false)
       result = {
         id: id, title: title, url: target_url,
-        image: upload && !upload.secure? ? UrlHelper.cook_url(upload.url) : nil,
+        image: upload && !upload.secure? ? upload.url : nil,
         image_alt: image_alt,
-        discussion_url: self.class.public_topic?(topic) ? topic.url : nil,
+        discussion_url: self.class.public_topic?(topic) ? topic.relative_url : nil,
       }
       if management
         result.merge!(upload_id: upload_id, topic_id: topic_id, position: position,
