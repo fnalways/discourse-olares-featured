@@ -177,6 +177,29 @@ RSpec.describe OlaresFeatured::CardsController do
     expect(response.parsed_body["cards"].first["discussion_url"]).to be_nil
   end
 
+  it "never leaks a related topic after it moves to a private category or is deleted" do
+    topic = Fabricate(:topic)
+    card = make_card(topic_id: topic.id, published: true)
+    private_category = Fabricate(:category, read_restricted: true)
+    topic.update!(category: private_category)
+    SiteSetting.olares_featured_public_feed_enabled = true
+    get "/olares-featured/feed.json"
+    expect(response.parsed_body["cards"].first["discussion_url"]).to be_nil
+    topic.update!(deleted_at: Time.zone.now)
+    get "/olares-featured/feed.json"
+    expect(response.parsed_body["cards"].first["discussion_url"]).to be_nil
+  end
+
+  it "protects existing cards and reordering against direct unauthorized requests" do
+    card = make_card
+    sign_in(outsider)
+    put "/olares-featured/cards/#{card.id}.json", params: { card: { published: true, lock_version: card.lock_version } }
+    expect(response.status).to eq(403)
+    post "/olares-featured/cards/#{card.id}/move.json", params: { direction: "up", lock_version: card.lock_version }
+    expect(response.status).to eq(403)
+    expect(card.reload.published).to eq(false)
+  end
+
   it "updates image retention when a cover is replaced" do
     card = make_card
     replacement = Fabricate(:upload, user: editor)

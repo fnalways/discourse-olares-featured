@@ -13,8 +13,13 @@ export function topicId(value, origin, base = "") {
     const prefix = base.replace(/\/$/, "");
     if (prefix && !url.pathname.startsWith(prefix + "/")) return undefined;
     const path = url.pathname.slice(prefix.length);
-    const match = path.match(/^\/t\/(?:[^/]+\/)?([1-9]\d*)(?:\/\d+)?\/?$/);
-    return match ? Number(match[1]) : undefined;
+    const parts = path.replace(/\/$/, "").split("/");
+    if (parts[1] !== "t") return undefined;
+    const idIndex = /^[1-9]\d*$/.test(parts[2] || "") ? 2 : 3;
+    const id = parts[idIndex];
+    if (!/^[1-9]\d*$/.test(id || "") || parts.length > idIndex + 2) return undefined;
+    if (parts[idIndex + 1] && !/^[1-9]\d*$/.test(parts[idIndex + 1])) return undefined;
+    return Number.isSafeInteger(Number(id)) ? Number(id) : undefined;
   } catch { return undefined; }
 }
 

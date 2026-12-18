@@ -8,6 +8,7 @@ module("Olares Featured form", function () {
   test("accepts only this forum's topic IDs and URLs", (assert) => {
     assert.strictEqual(topicId("42", "https://example.com", "/forum/"), 42);
     assert.strictEqual(topicId("https://example.com/forum/t/a-guide/42/3", "https://example.com", "/forum/"), 42);
+    assert.strictEqual(topicId("/forum/t/42/3", "https://example.com", "/forum/"), 42);
     assert.strictEqual(topicId("/forum/t/42", "https://example.com", "/forum/"), 42);
     assert.strictEqual(topicId("https://other.com/forum/t/42", "https://example.com", "/forum/"), undefined);
     assert.strictEqual(topicId("/t/42", "https://example.com", "/forum/"), undefined);

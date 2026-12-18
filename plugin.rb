@@ -5,7 +5,7 @@
 # version: 0.1.0
 # authors: Olares
 # url: https://github.com/fnalways/discourse-olares-featured
-# required_version: 2026.9.0
+# required_version: 2026.9.0-latest
 
 enabled_site_setting :olares_featured_enabled
 register_asset "stylesheets/olares-featured-manager.scss"
