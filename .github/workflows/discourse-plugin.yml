@@ -30,6 +30,7 @@ jobs:
       PGUSER: discourse
       PGPASSWORD: discourse
       LOAD_PLUGINS: 1
+      DISCOURSE_ENABLE_VIPS_IMAGE_PROCESSING: true
       CHEAP_SOURCE_MAPS: 1
       PARALLEL_TEST_PROCESSORS: 1
     defaults:
@@ -60,7 +61,6 @@ jobs:
           echo /usr/local/lib/imagemagick7/bin >> "$GITHUB_PATH"
           sudo ln -sf /usr/local/lib/imagemagick7/bin/magick /usr/local/bin/identify
           sudo ln -sf /usr/local/lib/imagemagick7/bin/magick /usr/local/bin/convert
-          echo MAGICK_CONFIGURE_PATH=/usr/local/lib/imagemagick7/etc/ImageMagick-7 >> "$GITHUB_ENV"
           /usr/local/lib/imagemagick7/bin/magick --version
           /usr/local/bin/identify --version
       - uses: ruby/setup-ruby@v1
@@ -82,7 +82,7 @@ jobs:
         run: |
           bin/rake db:create db:migrate
           bin/rails zeitwerk:check
-          bin/rails runner 'path = LetterAvatar.generate("preview", 48); abort "Image preflight failed" unless File.exist?(path)'
+          bin/rails runner 'path = LetterAvatar.generate("preview", 48); abort "Image preflight failed" unless File.exist?(path)' 
       - name: Backend permissions and persistence tests
         run: bundle exec rspec plugins/discourse-olares-featured/spec/requests plugins/discourse-olares-featured/spec/models --format documentation
       - name: Install Chromium
