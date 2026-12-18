@@ -65,9 +65,11 @@ jobs:
           bin/rake db:create db:migrate
           bin/rails zeitwerk:check
       - name: Backend permissions and persistence tests
-        run: bundle exec rspec plugins/discourse-olares-featured/spec --format documentation
+        run: bundle exec rspec plugins/discourse-olares-featured/spec/requests plugins/discourse-olares-featured/spec/models --format documentation
       - name: Install Chromium
-        run: pnpm playwright install --with-deps --no-shell chromium
+        run: |
+          pnpm playwright install --with-deps --no-shell chromium
+          if bundle info mini_capybara_driver >/dev/null 2>&1; then bundle exec mini_capybara_driver install chromium --headless-shell; fi
       - name: Build real Discourse frontend
         env:
           EMBER_ENV: development
@@ -77,3 +79,16 @@ jobs:
         env:
           QUNIT_REUSE_BUILD: 1
         run: bin/rake 'plugin:qunit[discourse-olares-featured,1200000]'
+      - name: Browser upload and publishing flow
+        env:
+          CAPYBARA_DEFAULT_MAX_WAIT_TIME: 15
+        run: bundle exec rspec plugins/discourse-olares-featured/spec/system --format documentation
+      - name: UI screenshots and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: featured-manager-ui
+          path: |
+            discourse/tmp/featured-manager-*.png
+            discourse/tmp/capybara/*
+          if-no-files-found: ignore

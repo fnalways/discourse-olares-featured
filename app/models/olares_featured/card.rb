@@ -52,7 +52,8 @@ module OlaresFeatured
     end
 
     def public_image
-      unless upload && !upload.secure? && %w[jpg jpeg png webp].include?(upload.extension.to_s.downcase)
+      unless upload && !upload.secure? && upload.filesize <= 5.megabytes &&
+               %w[jpg jpeg png webp].include?(upload.extension.to_s.downcase)
         errors.add(:upload, I18n.t("olares_featured.errors.image"))
       end
     end
