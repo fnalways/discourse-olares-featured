@@ -82,7 +82,7 @@ jobs:
         run: |
           bin/rake db:create db:migrate
           bin/rails zeitwerk:check
-          bin/rails runner 'path = LetterAvatar.generate("preview", 48); abort "Image preflight failed" unless File.exist?(path)' 
+          bin/rails runner 'puts({ vips: GlobalSetting.enable_vips_image_processing, avatar_version: LetterAvatar.version }.inspect); identity = LetterAvatar::Identity.from_username("preview"); LetterAvatar.generate_fullsize(identity); source = LetterAvatar.fullsize_path(identity); target = LetterAvatar.cached_path(identity, 48); OptimizedImage.resize(source, target, 48, 48, raise_on_error: true); abort "Image preflight failed" unless File.exist?(target)' 
       - name: Backend permissions and persistence tests
         run: bundle exec rspec plugins/discourse-olares-featured/spec/requests plugins/discourse-olares-featured/spec/models --format documentation
       - name: Install Chromium
