@@ -1,0 +1,11 @@
+en:
+  site_settings:
+    olares_featured_enabled: "Enable the Featured manager. Disabled by default."
+    olares_featured_editor_groups: "Groups allowed to add, edit, publish and reorder all Featured cards. Administrators also have access."
+    olares_featured_public_feed_enabled: "Serve published cards to visitors. Keep off during operator-only preview. The theme must also explicitly select the plugin source."
+  olares_featured:
+    errors:
+      url: "must be an HTTPS URL without credentials or whitespace."
+      image: "must be a public JPEG, PNG or WebP cover, up to 5 MB."
+      topic: "must refer to an existing, listed, public forum topic."
+      conflict: "Another operator changed this card. Cancel editing and refresh the list before trying again."

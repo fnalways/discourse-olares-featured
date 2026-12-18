@@ -1,0 +1,14 @@
+name: Discourse Plugin
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ci:
+    uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
+    with:
+      core_ref: 9e41a3e35c678fa9fda734245396cf5a94d921b4
+      skip_linting: true
+      skip_annotations: true

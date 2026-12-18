@@ -1,0 +1,10 @@
+plugins:
+  olares_featured_enabled:
+    default: false
+    client: true
+  olares_featured_editor_groups:
+    type: group_list
+    default: ""
+    allow_any: false
+  olares_featured_public_feed_enabled:
+    default: false
