@@ -5,10 +5,75 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: featured-tests-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  ci:
-    uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
-    with:
-      core_ref: 9e41a3e35c678fa9fda734245396cf5a94d921b4
-      skip_linting: true
-      skip_annotations: true
+  discourse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: discourse
+          POSTGRES_PASSWORD: discourse
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    env:
+      RAILS_ENV: test
+      PGHOST: localhost
+      PGUSER: discourse
+      PGPASSWORD: discourse
+      LOAD_PLUGINS: 1
+      CHEAP_SOURCE_MAPS: 1
+      PARALLEL_TEST_PROCESSORS: 1
+    defaults:
+      run:
+        working-directory: discourse
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: discourse/discourse
+          ref: 9e41a3e35c678fa9fda734245396cf5a94d921b4
+          path: discourse
+      - uses: actions/checkout@v4
+        with:
+          path: discourse/plugins/discourse-olares-featured
+      - name: System libraries
+        run: sudo apt-get update -qq && sudo apt-get install -y libvips-dev libpq-dev libjpeg-dev imagemagick
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4.8'
+          bundler: '4.0.11'
+          bundler-cache: true
+          working-directory: discourse
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JavaScript dependencies
+        run: |
+          corepack enable
+          corepack install
+          pnpm install --frozen-lockfile
+      - name: Database and production autoloading
+        run: |
+          bin/rake db:create db:migrate
+          bin/rails zeitwerk:check
+      - name: Backend permissions and persistence tests
+        run: bundle exec rspec plugins/discourse-olares-featured/spec --format documentation
+      - name: Install Chromium
+        run: pnpm playwright install --with-deps --no-shell chromium
+      - name: Build real Discourse frontend
+        env:
+          EMBER_ENV: development
+          DISCOURSE_DOWNLOAD_PRE_BUILT_ASSETS: 1
+        run: script/assemble_ember_build.rb
+      - name: Frontend management tests
+        env:
+          QUNIT_REUSE_BUILD: 1
+        run: bin/rake 'plugin:qunit[discourse-olares-featured,1200000]'
