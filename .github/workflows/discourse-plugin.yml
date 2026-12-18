@@ -55,10 +55,10 @@ jobs:
         run: |
           curl --fail --location --silent --show-error https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-38/ImageMagick-7.1.2-38-portable-Q16-HDRI-linux-x64.tar.xz -o "$RUNNER_TEMP/imagemagick.tar.xz"
           echo "a9be9e5cffddb10d037efa72929cc2f165d01d40efceb783855493eff307ebcd  $RUNNER_TEMP/imagemagick.tar.xz" | sha256sum --check
-          mkdir -p "$RUNNER_TEMP/imagemagick"
-          tar -xf "$RUNNER_TEMP/imagemagick.tar.xz" --strip-components=1 -C "$RUNNER_TEMP/imagemagick"
-          echo "$RUNNER_TEMP/imagemagick/bin" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/imagemagick/bin/magick" --version
+          sudo mkdir -p /usr/local/lib/imagemagick7
+          sudo tar -xf "$RUNNER_TEMP/imagemagick.tar.xz" --strip-components=1 -C /usr/local/lib/imagemagick7
+          echo /usr/local/lib/imagemagick7/bin >> "$GITHUB_PATH"
+          /usr/local/lib/imagemagick7/bin/magick --version
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.4.8'
