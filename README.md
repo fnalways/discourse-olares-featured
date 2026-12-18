@@ -51,4 +51,4 @@ LOAD_PLUGINS=1 RAILS_ENV=test bundle exec rspec plugins/discourse-olares-feature
 LOAD_PLUGINS=1 bin/rake 'plugin:qunit[discourse-olares-featured]'
 ```
 
-The GitHub workflow runs real Discourse request/model tests and Ember acceptance/unit tests. Review the latest [Actions results](https://github.com/fnalways/discourse-olares-featured/actions) before installing. This repository does not deploy to any forum.
+The GitHub workflow runs real Discourse request/model tests, Ember acceptance/unit tests and Chromium system tests. See [validation results and desktop/mobile screenshots](docs/VALIDATION.md), and review the latest [Actions results](https://github.com/fnalways/discourse-olares-featured/actions) before installing. This repository does not deploy to any forum.
